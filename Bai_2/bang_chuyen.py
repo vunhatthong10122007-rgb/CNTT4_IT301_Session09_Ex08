@@ -1,37 +1,58 @@
-"""Băng chuyền đóng gói ở kho Tiki: hàng đợi cài bằng collections.deque."""
-
-from collections import deque
+"""Băng chuyền đóng gói ở kho Tiki: hàng đợi cài bằng chuỗi nút có head và tail."""
 
 
 class PackingLine:
     """Băng chuyền đóng gói ở kho Tiki: đơn vào trước được đóng gói trước."""
 
+    class _Node:
+        """Một nút lưu đơn hàng và con trỏ tới nút kế tiếp."""
+
+        __slots__ = ("value", "next")
+
+        def __init__(self, value):
+            self.value = value
+            self.next = None
+
     def __init__(self):
-        self._items = deque()
+        self._head = None
+        self._tail = None
+        self._size = 0
 
     def enqueue(self, order):
-        self._items.append(order)
+        node = self._Node(order)
+        if self._tail is None:
+            self._head = node
+            self._tail = node
+        else:
+            self._tail.next = node
+            self._tail = node
+        self._size += 1
 
     def dequeue(self):
-        if not self._items:
+        if self._head is None:
             return None
-        return self._items.popleft()
+        value = self._head.value
+        self._head = self._head.next
+        if self._head is None:
+            self._tail = None
+        self._size -= 1
+        return value
 
     def peek(self):
-        if not self._items:
+        if self._head is None:
             return None
-        return self._items[0]
+        return self._head.value
 
     def take_batch(self, k):
         batch = []
         for _ in range(k):
-            if not self._items:
+            if self._head is None:
                 break
-            batch.append(self._items.popleft())
+            batch.append(self.dequeue())
         return batch
 
     def size(self):
-        return len(self._items)
+        return self._size
 
 
 if __name__ == "__main__":
