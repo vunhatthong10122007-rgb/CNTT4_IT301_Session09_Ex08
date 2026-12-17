@@ -1,47 +1,38 @@
 """Băng chuyền đóng gói ở kho Tiki: hàng đợi cài bằng chuỗi nút có head và tail."""
-
-
 class PackingLine:
-    """Băng chuyền đóng gói ở kho Tiki: đơn vào trước được đóng gói trước."""
-
-    class _Node:
-        """Một nút lưu đơn hàng và con trỏ tới nút kế tiếp."""
-
-        __slots__ = ("value", "next")
-
-        def __init__(self, value):
-            self.value = value
-            self.next = None
-
+    # Băng chuyền đóng gói ở kho Tiki: đơn vào trước được đóng gói trước.
+    # Bản cài bằng chuỗi nút [giá trị, nút tiếp] có head và tail.
+    # peek() là đơn sẽ được đóng gói tiếp theo; take_batch(k) lấy tối đa k đơn theo thứ tự;
+    # rỗng thì peek() trả None, take_batch trả list rỗng.
     def __init__(self):
         self._head = None
         self._tail = None
         self._size = 0
 
     def enqueue(self, order):
-        node = self._Node(order)
+        node = [order, None]
         if self._tail is None:
             self._head = node
             self._tail = node
         else:
-            self._tail.next = node
+            self._tail[1] = node
             self._tail = node
         self._size += 1
 
     def dequeue(self):
         if self._head is None:
             return None
-        value = self._head.value
-        self._head = self._head.next
+        order = self._head[0]
+        self._head = self._head[1]
         if self._head is None:
             self._tail = None
         self._size -= 1
-        return value
+        return order
 
     def peek(self):
         if self._head is None:
             return None
-        return self._head.value
+        return self._head[0]
 
     def take_batch(self, k):
         batch = []
